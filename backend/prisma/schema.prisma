@@ -1,0 +1,67 @@
+// Event Ticket Booking System — database schema.
+// SQLite file database (DATABASE_URL in .env), NOT in-memory.
+// Models follow the brief exactly:
+// - Event: unique id + unique event code, name, venue, category,
+//   date and time, ticket price, seats available.
+// - Booking: user + event, number of tickets, total price
+//   (price at booking time x tickets), date/time of booking,
+//   status confirmed / cancelled.
+// - User: name, email (unique), password (bcrypt hash), role.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String    @unique
+  password  String
+  role      Role      @default(USER)
+  bookings  Booking[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Event {
+  id             Int       @id @default(autoincrement())
+  code           String    @unique
+  name           String
+  venue          String
+  category       String
+  date           DateTime
+  price          Float
+  seatsAvailable Int
+  bookings       Booking[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Booking {
+  id         Int           @id @default(autoincrement())
+  userId     Int
+  user       User          @relation(fields: [userId], references: [id])
+  eventId    Int
+  event      Event         @relation(fields: [eventId], references: [id])
+  tickets    Int
+  totalPrice Float
+  status     BookingStatus @default(CONFIRMED)
+  bookedAt   DateTime      @default(now())
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+}
