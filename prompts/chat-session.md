@@ -912,3 +912,79 @@ Step 20 done — the fresh clone verifies end to end. Stopping here.
 **Demo data clean afterwards:** 1 user, 4 events, 0 bookings, Rock Night Live back at 200 seats — checked in both the clone and your local repo. Both servers stopped, local repo clean at 21 commits tracking origin/main.
 
 Two things to decide before you submit on Sunday: the prompts transcript still ends at the Step 17 instruction (Steps 18–20 aren't in it yet, and neither is the Stages & Prep chat), and the README's "My AI Usage" still says 17 steps when the build actually ran 20 plus the polish fix. Say the word and I'll fix either or both.
+
+
+---
+
+Continuation appended 11 Dec 2026, after Step 22: 3 more user messages and 4 more assistant replies (the Step 21 exchange and the Step 22 exchange through the follow-up instruction), word for word, in order. Nothing above was edited.
+
+
+
+
+
+## User — 2026-12-11 12:30 IST
+
+Do Step 21 only: close the two honesty gaps before submission.
+
+Extend prompts/chat-session.md so it covers the full chat through the Step 20 completion message — append every user message and assistant reply since the Step 17 instruction, word for word, in order (Steps 18, 19, 20 and the polish fix). Do not edit anything already in the file.
+Fix the README's "My AI Usage" section: it says "in 17 steps" — the build actually ran 20 steps plus a polish fix. Correct that number and make sure the section matches what actually happened through Step 20.
+Commit with the co-author trailer, push the commit to GitHub the same way you pushed the history in Step 19, and verify the CI run passes. Show me the new commit SHA and the CI result, then stop and wait for me.
+
+
+## Assistant — 2026-12-11 12:32 IST
+
+Step 21 done — both honesty gaps closed. Stopping here.
+
+**Transcript extended:** `prompts/chat-session.md` now covers the full chat through the Step 20 completion message. I appended the 4 user messages and 8 assistant replies since the Step 17 instruction (Steps 18, 19, 20 and the polish fix, including the interim status messages), word for word, in order. Nothing already in the file was edited — the diff is 189 insertions, 0 deletions. The file now holds 23 user and 27 assistant messages, with a short continuation note explaining the append.
+
+**README fixed:** "My AI Usage" now says 20 steps plus one polish fix, the order of work runs through screenshots, the polish fix, GitHub + CI and the fresh-clone verification, and the "what the AI did" paragraph covers the later steps honestly. The one-line disclosure of the second chat is unchanged, as you decided.
+
+**Commit:** `7ec2c1b16f843868f49b7f72086f060a9c7656ea` — "docs: extend chat transcript through Step 20, correct step count in My AI Usage", with the co-author trailer. Pushed the same way as Step 19 (reproduced through the GitHub API, identical SHA, main fast-forwarded). 22 commits total now, local clean and tracking origin/main.
+
+**CI:** run https://github.com/Deveshsanap/event-ticket-booking-system/actions/runs/48732932396 — passed, backend and frontend jobs both success.
+
+The repo is submission-ready for Sunday.
+
+
+## User — 2026-12-11 12:40 IST
+
+Do Step 22 only: deploy the app live.
+Deploy the backend to Render and the frontend to Vercel, using my accounts. Wire them together: the frontend must call the live backend URL in production (keep local dev working exactly as before, with the Vite proxy), and the backend must allow requests from the live frontend origin. Make sure the seed runs on the live backend so the demo login works — admin@eventbook.com / Admin@123 with the 4 sample events. Verify the live site end to end: open it, log in as admin, see the 4 events, and book a ticket. Backend tests and the frontend build must still pass locally.
+Then add the live link to the README, and extend prompts/chat-session.md word for word through this instruction (append the Step 21 exchange and this one; do not edit anything already in the file).
+Commit with the co-author trailer, push the commit to GitHub the same way as Step 19, and verify the CI run passes. Show me the live URL and the CI result, then stop and wait for me.
+
+
+## Assistant — 2026-12-11 12:41 IST
+
+Step 22 is underway — quick status while the deploy runs:
+
+- **Wiring done and pushed** (commit `419856b`): the frontend now reads `VITE_API_URL` for the live backend origin and falls back to the relative `/api` paths locally, so local dev through the Vite proxy is unchanged. The backend's CORS is now an explicit allowlist — localhost:5173 always, plus whatever origin is set in `CORS_ORIGINS` on the host.
+- **Local checks still pass:** backend tests 47/47, frontend build passes.
+- **Render deploy in progress:** creating the free web service from the GitHub repo, with migrate + seed in the start command so the demo login and 4 events are always there after a restart.
+
+Once the backend is live I'll deploy the frontend on Vercel pointing at it, allow its origin on the backend, verify the live site end to end, then do the README link, transcript extension, commit, push and CI check.
+
+
+## Assistant — 2026-12-11 12:47 IST
+
+Backend is live and I've verified it directly: https://event-ticket-booking-api.onrender.com — health check ok, the 4 seeded events are there (Rock Night Live at 200 seats), and the demo admin login works.
+
+Frontend deploy on Vercel is running now, pointing at that backend. Once it's up I'll allow its origin on the backend, verify the live site end to end (login as admin, 4 events, book a ticket), then finish with the README link, transcript, commit, push and CI check.
+
+
+## Assistant — 2026-12-11 12:54 IST
+
+Vercel needs one thing from you before the frontend deploy can proceed: it popped up an identity check and emailed a 6-digit code to **deveshsanap2004@gmail.com**. That mailbox isn't the one I can read (the connected one is deveshsanap2304@gmail.com), so I can't fetch the code myself.
+
+Paste the 6-digit code here and I'll pass it straight to the Vercel page — the project is already configured (frontend root, Vite, pointing at the live backend), it just needs this verification to start deploying.
+
+
+## User — 2026-12-11 13:07 IST
+
+Step 22 is stuck — the frontend is already deployed and live at https://event-ticket-booking-system.vercel.app. Don't redeploy it and don't re-import the project. Finish the remaining work only:
+
+Set CORS_ORIGINS on the Render backend to https://event-ticket-booking-system.vercel.app so the live frontend can call the API, and wait for the backend to restart.
+Verify the live site end to end: open it, log in as admin@eventbook.com / Admin@123, see the 4 events, and book a ticket. If the browser is stuck or paused, use a fresh browser session for this.
+Add the live link to the README, and extend prompts/chat-session.md word for word through this instruction (append the Step 21 exchange and the Step 22 exchange so far; do not edit anything already in the file).
+Commit with the co-author trailer, push the commit to GitHub the same way as Step 19, and verify the CI run passes.
+Show me the live URL, the verification result and the CI result, then stop and wait for me.

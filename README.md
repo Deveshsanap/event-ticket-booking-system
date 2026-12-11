@@ -4,6 +4,8 @@
 
 A full-stack event ticket booking app, built from scratch for the Incubyte Software Craftsperson Apprentice take-home assessment.
 
+**Live demo:** https://event-ticket-booking-system-kappa.vercel.app — log in with the demo admin account (`admin@eventbook.com` / `Admin@123`) to try it, including the admin pages. The backend runs on Render's free tier, so the first request after a period of inactivity can take up to a minute while it wakes, and the demo data resets to the seeded admin + 4 sample events whenever the backend restarts.
+
 Users register and log in, browse upcoming events, search and filter them, book tickets, and manage their bookings. Admins create, edit and delete events and add seats. All bookings follow the business rules in the assessment brief: unique event codes, validated ticket counts, no booking past events, and owner-only cancellation before the event starts, with seats returned on cancel.
 
 ## Tech stack
