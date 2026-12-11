@@ -1,7 +1,12 @@
 // Tiny fetch wrapper for the backend API.
-// Calls go to relative /api/... paths — the Vite dev server proxies
-// those to the backend on port 5000, so no backend URL lives in code.
+// Locally, calls go to relative /api/... paths and the Vite dev server
+// proxies those to the backend on port 5000, so local dev needs no
+// backend URL in code. In production the frontend is served from a
+// different origin than the backend, so VITE_API_URL (set on the host)
+// points at the live backend; unset, it falls back to the relative
+// paths local dev uses.
 // Every request carries the JWT from localStorage, when logged in.
+const API_BASE = import.meta.env.VITE_API_URL ?? '';
 export async function api<T>(
   path: string,
   options: RequestInit = {},
@@ -16,7 +21,7 @@ export async function api<T>(
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const res = await fetch(`/api${path}`, { ...options, headers });
+  const res = await fetch(`${API_BASE}/api${path}`, { ...options, headers });
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
