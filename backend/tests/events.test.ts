@@ -341,3 +341,92 @@ describe('PUT and DELETE /api/events/:id', () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe('POST /api/events/:id/add-seats', () => {
+  beforeEach(async () => {
+    await prisma.booking.deleteMany();
+    await prisma.event.deleteMany();
+    await prisma.user.deleteMany();
+  });
+
+  afterAll(async () => {
+    await prisma.$disconnect();
+  });
+
+  async function createEvent() {
+    return prisma.event.create({
+      data: {
+        code: 'ROCK-001',
+        name: 'Rock Night',
+        venue: 'Hall A',
+        category: 'concert',
+        date: new Date(futureDate(7)),
+        price: 500,
+        seatsAvailable: 10,
+      },
+    });
+  }
+
+  it('an admin adds 5 seats and gets 200 with the seats increased by 5', async () => {
+    const { token } = await makeUser('ADMIN');
+    const event = await createEvent();
+
+    const res = await request(app)
+      .post(`/api/events/${event.id}/add-seats`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ seats: 5 });
+
+    expect(res.status).toBe(200);
+    expect(res.body.id).toBe(event.id);
+    expect(res.body.seatsAvailable).toBe(15);
+  });
+
+  it('a non-admin gets 403 when adding seats', async () => {
+    const { token } = await makeUser('USER');
+    const event = await createEvent();
+
+    const res = await request(app)
+      .post(`/api/events/${event.id}/add-seats`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ seats: 5 });
+
+    expect(res.status).toBe(403);
+  });
+
+  it('no token gets 401 when adding seats', async () => {
+    const event = await createEvent();
+
+    const res = await request(app)
+      .post(`/api/events/${event.id}/add-seats`)
+      .send({ seats: 5 });
+
+    expect(res.status).toBe(401);
+  });
+
+  it('adding seats to an unknown event gets 404', async () => {
+    const { token } = await makeUser('ADMIN');
+
+    const res = await request(app)
+      .post('/api/events/999999/add-seats')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ seats: 5 });
+
+    expect(res.status).toBe(404);
+  });
+
+  it('adding 0, negative, or fractional seats gets 400', async () => {
+    const { token } = await makeUser('ADMIN');
+    const event = await createEvent();
+
+    for (const seats of [0, -5, 2.5]) {
+      const res = await request(app)
+        .post(`/api/events/${event.id}/add-seats`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ seats });
+      expect(res.status).toBe(400);
+    }
+
+    const updated = await prisma.event.findUnique({ where: { id: event.id } });
+    expect(updated?.seatsAvailable).toBe(10);
+  });
+});

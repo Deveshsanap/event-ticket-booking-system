@@ -76,6 +76,23 @@ export async function updateEvent(id: number, input: UpdateEventInput) {
   });
 }
 
+// Add seats to an event. Returns the updated event.
+export async function addSeats(id: number, seats: number) {
+  if (!Number.isInteger(seats) || seats < 1) {
+    throw new Error('Seats must be a whole number of at least 1');
+  }
+
+  const existing = await prisma.event.findUnique({ where: { id } });
+  if (!existing) {
+    throw new Error('Event not found');
+  }
+
+  return prisma.event.update({
+    where: { id },
+    data: { seatsAvailable: existing.seatsAvailable + seats },
+  });
+}
+
 // Delete an event. Returns the deleted event.
 export async function deleteEvent(id: number) {
   const existing = await prisma.event.findUnique({ where: { id } });
