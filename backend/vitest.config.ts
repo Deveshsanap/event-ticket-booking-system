@@ -5,6 +5,9 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    // Runs before every test file: pins DATABASE_URL to the test
+    // database (see tests/setup.ts).
+    setupFiles: ['./tests/setup.ts'],
     // Each test file gets a fresh module registry so Prisma clients
     // do not share state between files.
     isolate: true,
