@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAuth } from './context/AuthContext';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import EventsPage from './pages/EventsPage';
 
 export default function App() {
   const { user, logout } = useAuth();
@@ -34,15 +35,7 @@ export default function App() {
             <RegisterPage onSwitchToLogin={() => setPage('login')} />
           )
         ) : (
-          <div>
-            <h2 className="text-xl font-bold">Welcome, {user.name}</h2>
-            <p className="mt-2 text-gray-600">
-              Logged in as {user.email} ({user.role}).
-            </p>
-            <p className="mt-2 text-gray-600">
-              Dashboard placeholder — the events list comes next.
-            </p>
-          </div>
+          <EventsPage userName={user.name} />
         )}
       </main>
     </div>
