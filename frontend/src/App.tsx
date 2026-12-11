@@ -4,11 +4,12 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import EventsPage from './pages/EventsPage';
 import MyBookingsPage from './pages/MyBookingsPage';
+import AdminPage from './pages/AdminPage';
 
 export default function App() {
   const { user, logout } = useAuth();
   const [page, setPage] = useState<'login' | 'register'>('login');
-  const [view, setView] = useState<'events' | 'bookings'>('events');
+  const [view, setView] = useState<'events' | 'bookings' | 'admin'>('events');
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
@@ -43,6 +44,19 @@ export default function App() {
                 >
                   My Bookings
                 </button>
+                {user.role === 'ADMIN' && (
+                  <button
+                    type="button"
+                    onClick={() => setView('admin')}
+                    className={`rounded px-4 py-2 text-sm font-medium ${
+                      view === 'admin'
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-gray-200 hover:bg-gray-300'
+                    }`}
+                  >
+                    Admin
+                  </button>
+                )}
               </nav>
               <button
                 type="button"
@@ -64,8 +78,10 @@ export default function App() {
           )
         ) : view === 'events' ? (
           <EventsPage userName={user.name} />
-        ) : (
+        ) : view === 'bookings' ? (
           <MyBookingsPage />
+        ) : (
+          <AdminPage />
         )}
       </main>
     </div>
