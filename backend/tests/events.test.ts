@@ -127,3 +127,100 @@ describe('events', () => {
     expect(codes).toContain('CONF-002');
   });
 });
+
+describe('GET /api/events/search', () => {
+  beforeEach(async () => {
+    await prisma.booking.deleteMany();
+    await prisma.event.deleteMany();
+    await prisma.user.deleteMany();
+
+    // Three events that differ on every search dimension:
+    // name, venue, category, date and price.
+    await prisma.event.createMany({
+      data: [
+        {
+          code: 'ROCK-001',
+          name: 'Rock Night',
+          venue: 'Hall A',
+          category: 'concert',
+          date: new Date(futureDate(10)),
+          price: 500,
+          seatsAvailable: 100,
+        },
+        {
+          code: 'JAZZ-002',
+          name: 'Jazz Evening',
+          venue: 'Hall B',
+          category: 'concert',
+          date: new Date(futureDate(20)),
+          price: 1500,
+          seatsAvailable: 80,
+        },
+        {
+          code: 'TECH-003',
+          name: 'Tech Conference',
+          venue: 'Hall A',
+          category: 'conference',
+          date: new Date(futureDate(30)),
+          price: 2500,
+          seatsAvailable: 200,
+        },
+      ],
+    });
+  });
+
+  afterAll(async () => {
+    await prisma.$disconnect();
+  });
+
+  it('searching by name returns only the matching events', async () => {
+    const res = await request(app).get('/api/events/search?name=Rock');
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].code).toBe('ROCK-001');
+  });
+
+  it('searching by venue returns only those at that venue', async () => {
+    const res = await request(app).get('/api/events/search?venue=Hall A');
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(2);
+    const codes = res.body.map((e: { code: string }) => e.code);
+    expect(codes).toContain('ROCK-001');
+    expect(codes).toContain('TECH-003');
+  });
+
+  it('searching by category returns only that category', async () => {
+    const res = await request(app).get(
+      '/api/events/search?category=concert',
+    );
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(2);
+    const codes = res.body.map((e: { code: string }) => e.code);
+    expect(codes).toContain('ROCK-001');
+    expect(codes).toContain('JAZZ-002');
+  });
+
+  it('searching by date range returns only events inside the range', async () => {
+    const res = await request(app).get(
+      `/api/events/search?from=${encodeURIComponent(futureDate(15))}&to=${encodeURIComponent(futureDate(25))}`,
+    );
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].code).toBe('JAZZ-002');
+  });
+
+  it('searching by price range returns only events inside the range', async () => {
+    const res = await request(app).get(
+      '/api/events/search?minPrice=1000&maxPrice=2000',
+    );
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].code).toBe('JAZZ-002');
+  });
+
+  it('a search with no matches returns an empty list', async () => {
+    const res = await request(app).get('/api/events/search?name=NoSuchThing');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([]);
+  });
+});

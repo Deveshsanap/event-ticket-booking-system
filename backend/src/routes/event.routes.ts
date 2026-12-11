@@ -1,5 +1,9 @@
 import { Router } from 'express';
-import { createEvent, listEvents } from '../services/event.service';
+import {
+  createEvent,
+  listEvents,
+  searchEvents,
+} from '../services/event.service';
 import { authenticate, requireAdmin } from '../middleware/auth';
 
 const router = Router();
@@ -48,6 +52,27 @@ router.post('/', authenticate, requireAdmin, async (req, res) => {
     }
     return res.status(500).json({ error: 'Something went wrong' });
   }
+});
+
+// GET /api/events/search — public
+// Query params: name, venue, category, from, to, minPrice, maxPrice.
+// Defined before any /:id route so "search" is never read as an id.
+router.get('/search', async (req, res) => {
+  const { name, venue, category, from, to, minPrice, maxPrice } = req.query;
+
+  const min = typeof minPrice === 'string' ? Number(minPrice) : undefined;
+  const max = typeof maxPrice === 'string' ? Number(maxPrice) : undefined;
+
+  const events = await searchEvents({
+    name: typeof name === 'string' ? name : undefined,
+    venue: typeof venue === 'string' ? venue : undefined,
+    category: typeof category === 'string' ? category : undefined,
+    from: typeof from === 'string' ? from : undefined,
+    to: typeof to === 'string' ? to : undefined,
+    minPrice: min !== undefined && !Number.isNaN(min) ? min : undefined,
+    maxPrice: max !== undefined && !Number.isNaN(max) ? max : undefined,
+  });
+  return res.json(events);
 });
 
 // GET /api/events — public, lists events soonest first
