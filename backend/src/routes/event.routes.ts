@@ -7,6 +7,7 @@ import {
   updateEvent,
 } from '../services/event.service';
 import { authenticate, requireAdmin } from '../middleware/auth';
+import { bookTicket } from '../services/booking.service';
 
 const router = Router();
 
@@ -127,6 +128,42 @@ router.delete('/:id', authenticate, requireAdmin, async (req, res) => {
   } catch (err) {
     if (err instanceof Error && err.message === 'Event not found') {
       return res.status(404).json({ error: err.message });
+    }
+    return res.status(500).json({ error: 'Something went wrong' });
+  }
+});
+
+// POST /api/events/:id/book — any logged-in user
+// 201 + the booking, 400 for invalid tickets / too few seats / a
+// started event, 404 if the event does not exist, 401 with no token
+router.post('/:id/book', authenticate, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (Number.isNaN(id)) {
+      return res.status(404).json({ error: 'Event not found' });
+    }
+    if (!req.user) {
+      return res.status(401).json({ error: 'Authentication required' });
+    }
+
+    const { tickets } = req.body as { tickets?: number };
+    if (tickets === undefined) {
+      return res.status(400).json({ error: 'Tickets are required' });
+    }
+
+    const booking = await bookTicket(req.user.id, id, tickets);
+    return res.status(201).json(booking);
+  } catch (err) {
+    if (err instanceof Error && err.message === 'Event not found') {
+      return res.status(404).json({ error: err.message });
+    }
+    if (
+      err instanceof Error &&
+      (err.message.startsWith('Tickets must be') ||
+        err.message === 'Not enough seats available' ||
+        err.message === 'Event has already started')
+    ) {
+      return res.status(400).json({ error: err.message });
     }
     return res.status(500).json({ error: 'Something went wrong' });
   }
