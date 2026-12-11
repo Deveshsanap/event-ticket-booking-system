@@ -208,4 +208,4 @@ The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troub
 
 **Reflection — what to be careful about:** a test can pass for the wrong reason. Several "unknown id → 404" tests passed while the route was still missing, only because a missing route also returns 404. So a green suite was never trusted on its own — each step was also checked against the real behaviour (the live checks above). That is the habit I want to keep: tests first, but verify against the running app too.
 
-The chat history for this build, through the Step 20 completion message, is in `prompts/chat-session.md` — every user message and assistant reply, word for word. (A second chat, "Incubyte — Stages & Prep", independently verified each step against the files and tests; its history is not in this repo.)
+The chat history for this build, through the Step 22 follow-up instruction, is in `prompts/chat-session.md` — every user message and assistant reply, word for word.
