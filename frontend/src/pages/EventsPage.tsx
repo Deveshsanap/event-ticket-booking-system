@@ -120,21 +120,21 @@ export default function EventsPage({ userName }: { userName: string }) {
             placeholder="Search by name"
             value={filters.name}
             onChange={(e) => setFilters({ ...filters, name: e.target.value })}
-            className="rounded border px-3 py-2"
+            className="min-w-0 rounded border px-3 py-2"
           />
           <input
             type="text"
             placeholder="Venue"
             value={filters.venue}
             onChange={(e) => setFilters({ ...filters, venue: e.target.value })}
-            className="rounded border px-3 py-2"
+            className="min-w-0 rounded border px-3 py-2"
           />
           <select
             value={filters.category}
             onChange={(e) =>
               setFilters({ ...filters, category: e.target.value })
             }
-            className="rounded border px-3 py-2"
+            className="min-w-0 rounded border px-3 py-2"
           >
             <option value="">All categories</option>
             <option value="concert">Concert</option>
@@ -142,19 +142,19 @@ export default function EventsPage({ userName }: { userName: string }) {
             <option value="sports">Sports</option>
             <option value="theatre">Theatre</option>
           </select>
-          <div className="flex gap-2">
+          <div className="col-span-2 flex gap-2">
             <input
               type="date"
               value={filters.from}
               onChange={(e) => setFilters({ ...filters, from: e.target.value })}
-              className="w-full rounded border px-3 py-2"
+              className="w-full min-w-0 rounded border px-3 py-2"
               title="From date"
             />
             <input
               type="date"
               value={filters.to}
               onChange={(e) => setFilters({ ...filters, to: e.target.value })}
-              className="w-full rounded border px-3 py-2"
+              className="w-full min-w-0 rounded border px-3 py-2"
               title="To date"
             />
           </div>
@@ -166,7 +166,7 @@ export default function EventsPage({ userName }: { userName: string }) {
             onChange={(e) =>
               setFilters({ ...filters, minPrice: e.target.value })
             }
-            className="rounded border px-3 py-2"
+            className="min-w-0 rounded border px-3 py-2"
           />
           <input
             type="number"
@@ -176,7 +176,7 @@ export default function EventsPage({ userName }: { userName: string }) {
             onChange={(e) =>
               setFilters({ ...filters, maxPrice: e.target.value })
             }
-            className="rounded border px-3 py-2"
+            className="min-w-0 rounded border px-3 py-2"
           />
           <button
             type="button"
