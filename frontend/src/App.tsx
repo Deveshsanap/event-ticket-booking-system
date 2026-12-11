@@ -3,10 +3,12 @@ import { useAuth } from './context/AuthContext';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import EventsPage from './pages/EventsPage';
+import MyBookingsPage from './pages/MyBookingsPage';
 
 export default function App() {
   const { user, logout } = useAuth();
   const [page, setPage] = useState<'login' | 'register'>('login');
+  const [view, setView] = useState<'events' | 'bookings'>('events');
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
@@ -17,13 +19,39 @@ export default function App() {
             <p className="text-sm text-gray-500">Event Ticket Booking System</p>
           </div>
           {user && (
-            <button
-              type="button"
-              onClick={logout}
-              className="rounded bg-gray-200 px-4 py-2 text-sm font-medium hover:bg-gray-300"
-            >
-              Log out
-            </button>
+            <div className="flex items-center gap-2">
+              <nav className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setView('events')}
+                  className={`rounded px-4 py-2 text-sm font-medium ${
+                    view === 'events'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-200 hover:bg-gray-300'
+                  }`}
+                >
+                  Events
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setView('bookings')}
+                  className={`rounded px-4 py-2 text-sm font-medium ${
+                    view === 'bookings'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-200 hover:bg-gray-300'
+                  }`}
+                >
+                  My Bookings
+                </button>
+              </nav>
+              <button
+                type="button"
+                onClick={logout}
+                className="rounded bg-gray-200 px-4 py-2 text-sm font-medium hover:bg-gray-300"
+              >
+                Log out
+              </button>
+            </div>
           )}
         </div>
       </header>
@@ -34,8 +62,10 @@ export default function App() {
           ) : (
             <RegisterPage onSwitchToLogin={() => setPage('login')} />
           )
-        ) : (
+        ) : view === 'events' ? (
           <EventsPage userName={user.name} />
+        ) : (
+          <MyBookingsPage />
         )}
       </main>
     </div>
