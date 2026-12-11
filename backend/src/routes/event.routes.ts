@@ -1,8 +1,10 @@
 import { Router } from 'express';
 import {
   createEvent,
+  deleteEvent,
   listEvents,
   searchEvents,
+  updateEvent,
 } from '../services/event.service';
 import { authenticate, requireAdmin } from '../middleware/auth';
 
@@ -79,6 +81,55 @@ router.get('/search', async (req, res) => {
 router.get('/', async (_req, res) => {
   const events = await listEvents();
   return res.json(events);
+});
+
+// PUT /api/events/:id — admin only, updates only the fields given
+// 200 + the updated event, 400 for a duplicate code, 404 if not found
+router.put('/:id', authenticate, requireAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (Number.isNaN(id)) {
+      return res.status(404).json({ error: 'Event not found' });
+    }
+
+    const event = await updateEvent(id, req.body as {
+      code?: string;
+      name?: string;
+      venue?: string;
+      category?: string;
+      date?: string;
+      price?: number;
+      seatsAvailable?: number;
+    });
+    return res.json(event);
+  } catch (err) {
+    if (err instanceof Error && err.message === 'Event not found') {
+      return res.status(404).json({ error: err.message });
+    }
+    if (err instanceof Error && err.message === 'Event code already exists') {
+      return res.status(400).json({ error: err.message });
+    }
+    return res.status(500).json({ error: 'Something went wrong' });
+  }
+});
+
+// DELETE /api/events/:id — admin only
+// 200 + the deleted event, 404 if not found
+router.delete('/:id', authenticate, requireAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (Number.isNaN(id)) {
+      return res.status(404).json({ error: 'Event not found' });
+    }
+
+    const event = await deleteEvent(id);
+    return res.json(event);
+  } catch (err) {
+    if (err instanceof Error && err.message === 'Event not found') {
+      return res.status(404).json({ error: err.message });
+    }
+    return res.status(500).json({ error: 'Something went wrong' });
+  }
 });
 
 export default router;

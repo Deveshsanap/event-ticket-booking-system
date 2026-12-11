@@ -34,6 +34,57 @@ export async function createEvent(input: CreateEventInput) {
   });
 }
 
+export interface UpdateEventInput {
+  code?: string;
+  name?: string;
+  venue?: string;
+  category?: string;
+  date?: string;
+  price?: number;
+  seatsAvailable?: number;
+}
+
+// Update an event, changing only the fields given.
+// A new code must still be unique — changing it to another
+// event's code is rejected with 400.
+export async function updateEvent(id: number, input: UpdateEventInput) {
+  const existing = await prisma.event.findUnique({ where: { id } });
+  if (!existing) {
+    throw new Error('Event not found');
+  }
+
+  if (input.code && input.code !== existing.code) {
+    const clash = await prisma.event.findUnique({
+      where: { code: input.code },
+    });
+    if (clash) {
+      throw new Error('Event code already exists');
+    }
+  }
+
+  return prisma.event.update({
+    where: { id },
+    data: {
+      code: input.code,
+      name: input.name,
+      venue: input.venue,
+      category: input.category,
+      date: input.date ? new Date(input.date) : undefined,
+      price: input.price,
+      seatsAvailable: input.seatsAvailable,
+    },
+  });
+}
+
+// Delete an event. Returns the deleted event.
+export async function deleteEvent(id: number) {
+  const existing = await prisma.event.findUnique({ where: { id } });
+  if (!existing) {
+    throw new Error('Event not found');
+  }
+  return prisma.event.delete({ where: { id } });
+}
+
 // List events, soonest first.
 export async function listEvents() {
   return prisma.event.findMany({

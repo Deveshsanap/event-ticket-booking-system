@@ -224,3 +224,120 @@ describe('GET /api/events/search', () => {
     expect(res.body).toEqual([]);
   });
 });
+
+describe('PUT and DELETE /api/events/:id', () => {
+  beforeEach(async () => {
+    await prisma.booking.deleteMany();
+    await prisma.event.deleteMany();
+    await prisma.user.deleteMany();
+  });
+
+  afterAll(async () => {
+    await prisma.$disconnect();
+  });
+
+  async function createEvent(code: string) {
+    return prisma.event.create({
+      data: {
+        code,
+        name: 'Rock Night',
+        venue: 'Hall A',
+        category: 'concert',
+        date: new Date(futureDate(7)),
+        price: 500,
+        seatsAvailable: 100,
+      },
+    });
+  }
+
+  it('an admin updates an event and gets 200 with the updated fields', async () => {
+    const { token } = await makeUser('ADMIN');
+    const event = await createEvent('ROCK-001');
+
+    const res = await request(app)
+      .put(`/api/events/${event.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'Rock Night 2', price: 999 });
+
+    expect(res.status).toBe(200);
+    expect(res.body.id).toBe(event.id);
+    expect(res.body.code).toBe('ROCK-001');
+    expect(res.body.name).toBe('Rock Night 2');
+    expect(res.body.price).toBe(999);
+    // Fields not sent stay as they were.
+    expect(res.body.venue).toBe('Hall A');
+  });
+
+  it('a non-admin gets 403 when updating an event', async () => {
+    const { token } = await makeUser('USER');
+    const event = await createEvent('ROCK-001');
+
+    const res = await request(app)
+      .put(`/api/events/${event.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'Rock Night 2' });
+
+    expect(res.status).toBe(403);
+  });
+
+  it('updating the code to another event’s code gets 400', async () => {
+    const { token } = await makeUser('ADMIN');
+    const first = await createEvent('ROCK-001');
+    await createEvent('JAZZ-002');
+
+    const res = await request(app)
+      .put(`/api/events/${first.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ code: 'JAZZ-002' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/already|duplicate|exists/i);
+  });
+
+  it('updating an unknown event gets 404', async () => {
+    const { token } = await makeUser('ADMIN');
+
+    const res = await request(app)
+      .put('/api/events/999999')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'Rock Night 2' });
+
+    expect(res.status).toBe(404);
+  });
+
+  it('an admin deletes an event and gets 200', async () => {
+    const { token } = await makeUser('ADMIN');
+    const event = await createEvent('ROCK-001');
+
+    const res = await request(app)
+      .delete(`/api/events/${event.id}`)
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.id).toBe(event.id);
+
+    const list = await request(app).get('/api/events');
+    expect(list.body).toHaveLength(0);
+  });
+
+  it('a non-admin gets 403 when deleting an event', async () => {
+    const { token } = await makeUser('USER');
+    const event = await createEvent('ROCK-001');
+
+    const res = await request(app)
+      .delete(`/api/events/${event.id}`)
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(res.status).toBe(403);
+  });
+
+  it('deleting an unknown event gets 404', async () => {
+    const { token } = await makeUser('ADMIN');
+
+    const res = await request(app)
+      .delete('/api/events/999999')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(res.status).toBe(404);
+  });
+});
