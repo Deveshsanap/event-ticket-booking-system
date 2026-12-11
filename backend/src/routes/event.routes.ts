@@ -1,0 +1,59 @@
+import { Router } from 'express';
+import { createEvent, listEvents } from '../services/event.service';
+import { authenticate, requireAdmin } from '../middleware/auth';
+
+const router = Router();
+
+// POST /api/events — admin only
+// 201 + the created event on success
+// 400 when fields are missing or the event code already exists
+router.post('/', authenticate, requireAdmin, async (req, res) => {
+  try {
+    const { code, name, venue, category, date, price, seatsAvailable } =
+      req.body as {
+        code?: string;
+        name?: string;
+        venue?: string;
+        category?: string;
+        date?: string;
+        price?: number;
+        seatsAvailable?: number;
+      };
+
+    if (
+      !code ||
+      !name ||
+      !venue ||
+      !category ||
+      !date ||
+      price === undefined ||
+      seatsAvailable === undefined
+    ) {
+      return res.status(400).json({ error: 'All event fields are required' });
+    }
+
+    const event = await createEvent({
+      code,
+      name,
+      venue,
+      category,
+      date,
+      price,
+      seatsAvailable,
+    });
+    return res.status(201).json(event);
+  } catch (err) {
+    if (err instanceof Error && err.message === 'Event code already exists') {
+      return res.status(400).json({ error: err.message });
+    }
+    return res.status(500).json({ error: 'Something went wrong' });
+  }
+});
+
+// GET /api/events — public, lists events soonest first
+router.get('/', async (_req, res) => {
+  const events = await listEvents();
+  return res.json(events);
+});
+
+export default router;
