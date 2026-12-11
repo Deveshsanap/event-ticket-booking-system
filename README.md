@@ -103,6 +103,32 @@ npm run seed
 
 Creates the admin account above and 4 sample events (one per category: concert, conference, sports, theatre), dated relative to the day you run it. Re-running the seed does not duplicate anything (upserts by email / event code).
 
+## Screenshots
+
+All screenshots are real captures of the running app (logged in as the demo admin, `admin@eventbook.com`).
+
+### Login page
+
+![Login page](screenshots/login.png)
+
+### Events dashboard
+
+![Events dashboard](screenshots/events-dashboard.png)
+
+### Dashboard after booking 2 tickets
+
+The success message shows, and Rock Night Live drops from 200 to 198 seats left.
+
+![Dashboard after booking 2 tickets](screenshots/after-booking.png)
+
+### Admin page
+
+![Admin page](screenshots/admin.png)
+
+### My Bookings page
+
+![My Bookings page](screenshots/my-bookings.png)
+
 ## API reference
 
 Base URL: `http://localhost:5000/api`. Protected endpoints need `Authorization: Bearer <token>`.
@@ -180,4 +206,4 @@ The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troub
 
 **Reflection — what to be careful about:** a test can pass for the wrong reason. Several "unknown id → 404" tests passed while the route was still missing, only because a missing route also returns 404. So a green suite was never trusted on its own — each step was also checked against the real behaviour (the live checks above). That is the habit I want to keep: tests first, but verify against the running app too.
 
-The full, unedited chat history for this build is in `prompts/rebuild-chat-session.md`. (A second chat, "Incubyte — Stages & Prep", independently verified each step against the files and tests; its history is not in this repo.)
+The full, unedited chat history for this build is in `prompts/chat-session.md`. (A second chat, "Incubyte — Stages & Prep", independently verified each step against the files and tests; its history is not in this repo.)
